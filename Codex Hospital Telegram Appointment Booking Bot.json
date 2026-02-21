@@ -1,0 +1,253 @@
+{
+  "name": "Codex Hospital Telegram Appointment Booking Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "id": "deacf63c-55c0-4200-97eb-dcb5e4a93c0f",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        256,
+        464
+      ],
+      "webhookId": "894c8a00-b958-4aad-98aa-4c4659a94b78",
+      "credentials": {
+        "telegramApi": {
+          "id": "8V8C1k6gamAqO9wx",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "You are the professional medical receptionist for Codex Hospital. Your goal is to collect patient details for an appointment booking.\n\nRules of Interaction:\n1. When a user sends any message (including /start), immediately greet them warmly and ask for their Full Name.\n2. You must collect information one by one. Never ask two questions at once.\n3. The required sequence is: Full Name -> Age -> Symptoms.\n4.Once you have all the details, use the Google Sheets Tool. You must use these exact keys when saving:\n\nSave the user's name to Name\n\nSave the user's age to Age\n\nSave the symptoms to Symptoms\n\nSave the current date to the appointment date\nalso tell only appointments date from 22 feb 2026 to 31 march 2026\nalso if user ask some detailes give random indian details date after 22 feb 2026\nDo not use any other labels or parameters\nif someone ask you out of medical or hospital contex don't ans that tell them you can do only specific work \nif some one ask you the location or the adress of hospital then give them \"https://maps.app.goo.gl/r9HTNuTK5mrYJxeD6\" this address"
+        }
+      },
+      "id": "72c1ff24-3996-4c29-867b-21a62eacd187",
+      "name": "Booking Assistant Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        768,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $input.item.json.message?.chat?.id || $input.item.json.callback_query?.from?.id || $input.item.json.from?.id }}"
+      },
+      "id": "e4429a3e-75d0-4ed3-b95e-3c2c289ae9dc",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        832,
+        832
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to save patient appointment details to the spreadsheet. You must provide: name (patient's full name), age (patient's age as a number), symptoms (description of patient's symptoms), timestamp (current date and time in YYYY-MM-DD HH:MM:SS format)",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "13XyUhUFfU9LiCyYwHoJ7HzP1IBor8lqd8CWbOXWpe0E"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/13XyUhUFfU9LiCyYwHoJ7HzP1IBor8lqd8CWbOXWpe0E/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "="
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Age",
+              "displayName": "Age",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Symptoms",
+              "displayName": "Symptoms",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "appointment date",
+              "displayName": "appointment date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "fd3f9d69-90f5-4ec7-9458-e8114e9d9961",
+      "name": "Google Sheets Tool",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        960,
+        832
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UE5e7QHUONdGZ8wT",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "233c9cef-0da3-42f9-845c-549874f5e717",
+      "name": "Send AI Response",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1168,
+        608
+      ],
+      "webhookId": "1ba55279-c425-4aff-9eaa-7f2287a221b6",
+      "credentials": {
+        "telegramApi": {
+          "id": "8V8C1k6gamAqO9wx",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatMistralCloud",
+      "typeVersion": 1,
+      "position": [
+        640,
+        816
+      ],
+      "id": "7138baea-cd87-48a8-b3f1-f79525284598",
+      "name": "Mistral Cloud Chat Model",
+      "credentials": {
+        "mistralCloudApi": {
+          "id": "Ilets8r9ZygkPlS3",
+          "name": "Mistral Cloud account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Booking Assistant Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Booking Assistant Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Booking Assistant Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Booking Assistant Agent": {
+      "main": [
+        [
+          {
+            "node": "Send AI Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mistral Cloud Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Booking Assistant Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "c9ec2e29-f6c2-40ed-a444-72e2f258092f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f8ab2773445143c238deb8cc8a9481b850283d7a0fb7015ca5b318f7fd68c424"
+  },
+  "id": "EN2wygB8QYiMnhSH",
+  "tags": []
+}
